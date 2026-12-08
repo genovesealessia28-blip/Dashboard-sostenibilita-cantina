@@ -4,7 +4,7 @@ Prototipo di analisi dei dati di sostenibilità per un'azienda vitivinicola, rea
 
 > **Nota:** tutti i dati sono **simulati** e riguardano una cantina dimostrativa inventata. Il progetto serve a mostrare il metodo, non descrive un'azienda reale.
 
-![Report Power BI](images/report_powerbi.png)
+![Report Power BI](report_powerbi.png)
 
 ## L'idea
 
@@ -37,7 +37,7 @@ Le tabelle dei fatti contengono solo **totali**, mai rapporti: kg di CO₂e tota
 | `powerbi/modello.tmdl` | Relazioni e misure DAX del modello semantico di Power BI, in formato TMDL |
 | `data/*.csv` | Le stesse tabelle in formato CSV, pronte da caricare in Power BI o in Excel |
 | `scripts/genera_dati.py` | Script Python che genera i dati simulati |
-| `images/` | Screenshot del report |
+| `report_powerbi.png` | Screenshot del report Power BI |
 
 ## Power BI
 
