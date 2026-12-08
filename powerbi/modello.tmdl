@@ -1,0 +1,72 @@
+createOrReplace
+
+	relationship rel_produzione_vendemmia
+		fromColumn: fact_produzione4.anno
+		toColumn: dim_vendemmia1.anno
+
+	relationship rel_consumi_vendemmia
+		fromColumn: fact_consumi5.anno
+		toColumn: dim_vendemmia1.anno
+
+	relationship rel_emissioni_vendemmia
+		fromColumn: fact_emissioni6.anno
+		toColumn: dim_vendemmia1.anno
+
+	relationship rel_vigneto_vendemmia
+		fromColumn: fact_vigneto7.anno
+		toColumn: dim_vendemmia1.anno
+
+	relationship rel_emissioni_voce
+		fromColumn: fact_emissioni6.id_voce
+		toColumn: dim_voce_impronta3.id_voce
+
+	relationship rel_vigneto_particella
+		fromColumn: fact_vigneto7.id_particella
+		toColumn: dim_particella2.id_particella
+
+	ref table fact_produzione4
+
+		measure 'Bottiglie totali' = SUM(fact_produzione4[bottiglie])
+			formatString: #,0
+			displayFolder: 1 Basi
+
+		measure 'CO2e totale kg' = SUM(fact_emissioni6[kg_co2e])
+			formatString: #,0
+			displayFolder: 1 Basi
+
+		measure 'CO2e per bottiglia' = DIVIDE([CO2e totale kg], [Bottiglie totali])
+			formatString: 0.00
+			displayFolder: 2 Indicatori
+
+		measure 'Acqua per litro di vino' = DIVIDE(SUM(fact_consumi5[acqua_litri]), SUM(fact_produzione4[litri_vino]))
+			formatString: 0.0
+			displayFolder: 2 Indicatori
+
+		measure 'kWh per bottiglia' = DIVIDE(SUM(fact_consumi5[kwh_totali]), [Bottiglie totali])
+			formatString: 0.00
+			displayFolder: 2 Indicatori
+
+		measure 'Quota rinnovabili' = DIVIDE(SUM(fact_consumi5[kwh_rinnovabili]), SUM(fact_consumi5[kwh_totali]))
+			formatString: 0%
+			displayFolder: 2 Indicatori
+
+		measure 'Resa q per ettaro' = DIVIDE(SUM(fact_vigneto7[quintali_uva]), SUMX(fact_vigneto7, RELATED(dim_particella2[ettari])))
+			formatString: 0
+			displayFolder: 2 Indicatori
+
+		measure 'Var CO2e vs anno prec' = VAR AnnoCorrente = MAX(dim_vendemmia1[anno]) VAR Attuale = CALCULATE([CO2e per bottiglia], dim_vendemmia1[anno] = AnnoCorrente) VAR Precedente = CALCULATE([CO2e per bottiglia], dim_vendemmia1[anno] = AnnoCorrente - 1) RETURN DIVIDE(Attuale - Precedente, Precedente)
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 3 Variazioni
+
+		measure 'Var acqua vs anno prec' = VAR AnnoCorrente = MAX(dim_vendemmia1[anno]) VAR Attuale = CALCULATE([Acqua per litro di vino], dim_vendemmia1[anno] = AnnoCorrente) VAR Precedente = CALCULATE([Acqua per litro di vino], dim_vendemmia1[anno] = AnnoCorrente - 1) RETURN DIVIDE(Attuale - Precedente, Precedente)
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 3 Variazioni
+
+		measure 'Var kWh vs anno prec' = VAR AnnoCorrente = MAX(dim_vendemmia1[anno]) VAR Attuale = CALCULATE([kWh per bottiglia], dim_vendemmia1[anno] = AnnoCorrente) VAR Precedente = CALCULATE([kWh per bottiglia], dim_vendemmia1[anno] = AnnoCorrente - 1) RETURN DIVIDE(Attuale - Precedente, Precedente)
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 3 Variazioni
+
+		measure 'Var rinnovabili punti' = VAR AnnoCorrente = MAX(dim_vendemmia1[anno]) VAR Attuale = CALCULATE([Quota rinnovabili], dim_vendemmia1[anno] = AnnoCorrente) VAR Precedente = CALCULATE([Quota rinnovabili], dim_vendemmia1[anno] = AnnoCorrente - 1) RETURN IF(NOT ISBLANK(Precedente), (Attuale - Precedente) * 100)
+			formatString: +0 "p.p.";-0 "p.p.";0 "p.p."
+			displayFolder: 3 Variazioni
+
