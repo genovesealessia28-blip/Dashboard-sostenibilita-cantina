@@ -1,4 +1,4 @@
-# Cruscotto di sostenibilità per una cantina
+# Dashboard di sostenibilità per una cantina
 
 Prototipo di analisi dei dati di sostenibilità per un'azienda vitivinicola, realizzato con **SQL** e **Power BI**.
 
